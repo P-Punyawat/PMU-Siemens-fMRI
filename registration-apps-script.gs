@@ -25,10 +25,14 @@
 
 var HEADERS = ['Timestamp', 'Name', 'Email', 'Affiliation', 'Dietary', 'Sessions', 'Notified'];
 
-// MailApp.sendEmail's 3-arg form always sends from whichever account
-// executes the script, ignoring any "send mail as" alias — the `from` must
-// be passed explicitly, and only works if it's already a verified alias on
-// the executing account (set up per DOMAIN_SETUP.md Section 2 Option B).
+// Use GmailApp (not MailApp) to send — MailApp's `from` option only reliably
+// works for Google Workspace domain aliases; on a plain personal Gmail
+// account it silently falls back to the account's own address even with a
+// verified "Send mail as" alias. GmailApp sends through the same path as
+// Gmail's own web UI, so it actually honors the alias (set up per
+// DOMAIN_SETUP.md Section 2 Option B). Requires re-authorizing the script
+// for Gmail's broader scope once — run authorizeMailApp() below after
+// switching.
 var FROM_OPTIONS = { name: 'B-BIS Organizing Team', from: 'info@bangkokbrainimaging.org' };
 
 // Note: the browser can't read this response at all — Apps Script web apps
@@ -104,15 +108,16 @@ function sendConfirmationEmail(name, email) {
     "This confirms we've received your pre-registration of interest — it's not a confirmed ticket. " +
     "We'll email you again as soon as full registration opens.\n\n" +
     'Best,\nB-BIS Organizing Team';
-  MailApp.sendEmail(email, subject, body, FROM_OPTIONS);
+  GmailApp.sendEmail(email, subject, body, FROM_OPTIONS);
 }
 
 // Run this manually from the editor (function dropdown > authorizeMailApp >
-// Run) once, purely to trigger and approve the Gmail-send OAuth prompt.
+// Run) once, purely to trigger and approve the Gmail OAuth prompt — GmailApp
+// needs a broader scope than MailApp, so re-run this after switching.
 // Unlike doPost, it takes no event argument, so it won't crash when run
 // with no parameters. Safe to delete after you've approved the prompt once.
 function authorizeMailApp() {
-  MailApp.sendEmail(Session.getActiveUser().getEmail(), 'B-BIS script authorization test', 'If you got this, MailApp is authorized.');
+  GmailApp.sendEmail(Session.getActiveUser().getEmail(), 'B-BIS script authorization test', 'If you got this, GmailApp is authorized.');
 }
 
 // Run manually (function dropdown > sendAnnouncementToAll > Run) once
@@ -135,7 +140,7 @@ function sendAnnouncementToAll() {
       '[Add registration link/instructions here before running this function.]\n\n' +
       'Best,\nB-BIS Organizing Team';
 
-    MailApp.sendEmail(email, subject, body, FROM_OPTIONS);
+    GmailApp.sendEmail(email, subject, body, FROM_OPTIONS);
     sheet.getRange(i + 1, 7).setValue(true); // mark Notified
   }
 }
