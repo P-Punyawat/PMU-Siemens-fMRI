@@ -1,9 +1,9 @@
-// Google Apps Script — pre-registration intake into a Google Sheet,
-// with confirmation emails on submit and a manual bulk-announce function.
-// Handles TWO separate forms posting to this same deployment: the Friday
-// Symposium pre-registration (index.html) and the Saturday Workshop
-// registration (workshop.html) — routed by a hidden "formType" field into
-// their own sheet tabs, so headcounts and notifications stay independent.
+// Google Apps Script — registration intake into a Google Sheet, with a
+// confirmation email sent on submit. Handles TWO separate forms posting to
+// this same deployment: the Friday Symposium registration (index.html) and
+// the Saturday Workshop registration (workshop.html) — routed by a hidden
+// "formType" field into their own sheet tabs, so headcounts and
+// notifications stay independent.
 //
 // Setup:
 // 1. Create (or open) the Google Sheet you want registrations to land in.
@@ -15,14 +15,6 @@
 //    workshop.html's <form action="..."> in place of YOUR_SCRIPT_ID.
 // 5. Re-deploy (new version) any time you edit this script — the /exec URL
 //    only picks up new code after a fresh deployment.
-//
-// When registration officially opens:
-// - Fill in the registration link/instructions in sendAnnouncementToAll /
-//   sendWorkshopAnnouncementToAll below.
-// - In the Apps Script editor, select the relevant function from the
-//   dropdown and click Run. Each emails everyone in its own sheet exactly
-//   once — re-running it (e.g. after late pre-registrations) only emails
-//   rows that haven't been marked as notified yet.
 //
 // Note: MailApp/GmailApp has a daily send quota (100/day on a plain Gmail
 // account, much higher on Google Workspace) — fine for typical symposium
@@ -183,52 +175,3 @@ function authorizeMailApp() {
   GmailApp.sendEmail(Session.getActiveUser().getEmail(), 'B-BIS script authorization test', 'If you got this, GmailApp is authorized.');
 }
 
-// Run manually (function dropdown > sendAnnouncementToAll > Run) once
-// Symposium registration officially opens. Safe to re-run — only emails
-// rows where the Notified column isn't already checked.
-function sendAnnouncementToAll() {
-  var sheet = getRegistrationsSheet();
-  var data = sheet.getDataRange().getValues();
-  var subject = 'Registration is now open — Bangkok Brain Imaging Symposium (B-BIS)';
-
-  for (var i = 1; i < data.length; i++) { // skip header row
-    var name = data[i][1];
-    var email = data[i][2];
-    var notified = data[i][6];
-    if (!email || notified === true) continue;
-
-    var body =
-      'Hi ' + (name || 'there') + ',\n\n' +
-      'Registration for the Bangkok Brain Imaging Symposium (B-BIS) is now open.\n\n' +
-      '[Add registration link/instructions here before running this function.]\n\n' +
-      'Best,\nB-BIS Organizing Team';
-
-    GmailApp.sendEmail(email, subject, body, FROM_OPTIONS);
-    sheet.getRange(i + 1, 7).setValue(true); // mark Notified
-  }
-}
-
-// Run manually (function dropdown > sendWorkshopAnnouncementToAll > Run)
-// once Workshop registration officially opens. Safe to re-run — only emails
-// rows where the Notified column isn't already checked.
-function sendWorkshopAnnouncementToAll() {
-  var sheet = getWorkshopRegistrationsSheet();
-  var data = sheet.getDataRange().getValues();
-  var subject = 'Registration is now open — B-BIS Satellite Workshop';
-
-  for (var i = 1; i < data.length; i++) { // skip header row
-    var name = data[i][1];
-    var email = data[i][2];
-    var notified = data[i][5];
-    if (!email || notified === true) continue;
-
-    var body =
-      'Hi ' + (name || 'there') + ',\n\n' +
-      'Registration for the B-BIS Satellite Workshop (Saturday, 30 January 2027) is now open.\n\n' +
-      '[Add registration link/instructions here before running this function.]\n\n' +
-      'Best,\nB-BIS Organizing Team';
-
-    GmailApp.sendEmail(email, subject, body, FROM_OPTIONS);
-    sheet.getRange(i + 1, 6).setValue(true); // mark Notified
-  }
-}
