@@ -705,27 +705,32 @@
       font-size: 14px;
     }
 
-    .sponsor-title {
-      margin-top: 48px;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: var(--muted);
+    .sponsor-banner {
+      padding: 20px 0;
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sponsor-banner .wrap {
+      max-width: 1200px;
     }
 
     .sponsors-row {
-      margin-top: 22px;
       display: flex;
-      gap: 40px;
+      justify-content: center;
+      gap: 32px;
       align-items: center;
       flex-wrap: wrap;
     }
 
     .sponsors-row img {
-      height: 56px;
+      height: 68px;
       width: auto;
       display: block;
+    }
+
+    .sponsors-row img.logo-siemens {
+      height: 46px;
     }
 
     @media (max-width:600px) {
@@ -734,7 +739,11 @@
       }
 
       .sponsors-row img {
-        height: 42px;
+        height: 48px;
+      }
+
+      .sponsors-row img.logo-siemens {
+        height: 44px;
       }
     }
 
@@ -883,6 +892,23 @@
     </div>
   </nav>
 
+  <section class="sponsor-banner">
+    <div class="wrap">
+      <h2 class="sr-only">Supported By</h2>
+      <div class="sponsors-row">
+        <img class="logo-siemens" src="images/siemens healthineers cleaned.png" alt="Siemens Healthineers">
+        <img src="images/rwp logo.png" alt="SRI">
+        <img src="images/PMU-B.png" alt="PMU-B">
+        <img src="images/Chula logo.png" alt="Chulalongkorn University">
+        <img src="images/Faculty of Medicine CU logo.png" alt="Faculty of Medicine, Chulalongkorn University">
+        <img src="images/King_Chulalongkorn_Memorial_Hospital_Logo.png"
+          alt="King Chulalongkorn Memorial Hospital, Thai Red Cross Society">
+        <img src="images/Braincode101 logo.png" alt="Braincode101">
+        <img src="images/Partner pink logo.png" alt="Partner">
+      </div>
+    </div>
+  </section>
+
   <section class="hero">
     <div class="hero-content">
       <img class="hero-mark" src="images/logo-reverse.png" alt="Bangkok Brain Imaging Symposium — B-BIS" width="194"
@@ -1028,18 +1054,6 @@
           </div>
         </div>
       </div>
-      <div class="sponsor-title">Supported By</div>
-      <div class="sponsors-row">
-        <img src="images/rwp logo.png" alt="SRI">
-        <img src="images/PMU-B.png" alt="PMU-B">
-        <img src="images/siemens healthineers cleaned.png" alt="Siemens Healthineers">
-        <img src="images/Chula logo.png" alt="Chulalongkorn University">
-        <img src="images/Faculty of Medicine CU logo.png" alt="Faculty of Medicine, Chulalongkorn University">
-        <img src="images/King_Chulalongkorn_Memorial_Hospital_Logo.png"
-          alt="King Chulalongkorn Memorial Hospital, Thai Red Cross Society">
-        <img src="images/Braincode101 logo.png" alt="Braincode101">
-        <img src="images/Partner pink logo.png" alt="Partner">
-      </div>
     </div>
   </section>
 
@@ -1110,12 +1124,21 @@
 
     const form = document.getElementById('workshop-register-form');
     const success = document.getElementById('form-success');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitLabel = submitBtn.textContent;
+    let isSubmitting = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      // Guards against a double-click or double Enter firing two POSTs (and
+      // so two confirmation emails) before the first request resolves.
+      if (isSubmitting) return;
       if (form.action.includes('YOUR_SCRIPT_ID')) {
         alert('Registration endpoint not configured yet. Replace YOUR_SCRIPT_ID in the form action with your deployed Apps Script URL.');
         return;
       }
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Registering…';
       // Apps Script Web Apps don't return readable CORS headers, so we fire the
       // request in no-cors mode and can't inspect res.ok — treat network success as success.
       fetch(form.action, {
@@ -1124,7 +1147,12 @@
         mode: 'no-cors'
       }).then(() => {
         form.reset(); success.style.display = 'block';
-      }).catch(() => alert('Something went wrong — please try again.'));
+      }).catch(() => alert('Something went wrong — please try again.'))
+        .finally(() => {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = submitLabel;
+        });
     });
   </script>
 
