@@ -56,6 +56,12 @@ function doPost(e) {
 }
 
 function handleSymposiumSubmission(e, params) {
+  var botReason = detectBot(params);
+  if (botReason) {
+    logBlocked('symposium', botReason, params);
+    return successResponse();
+  }
+
   var sheet = getRegistrationsSheet();
   var sessions = e.parameters['session'] ? e.parameters['session'].join(', ') : '';
 
@@ -79,12 +85,16 @@ function handleSymposiumSubmission(e, params) {
     }
   }
 
-  return ContentService
-    .createTextOutput(JSON.stringify({ result: 'success' }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return successResponse();
 }
 
 function handleWorkshopSubmission(e, params) {
+  var botReason = detectBot(params);
+  if (botReason) {
+    logBlocked('workshop', botReason, params);
+    return successResponse();
+  }
+
   var sheet = getWorkshopRegistrationsSheet();
 
   sheet.appendRow([
@@ -104,9 +114,35 @@ function handleWorkshopSubmission(e, params) {
     }
   }
 
+  return successResponse();
+}
+
+function successResponse() {
   return ContentService
     .createTextOutput(JSON.stringify({ result: 'success' }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Catches basic spam bots without adding any friction (CAPTCHA, etc.) for
+// real registrants: a hidden "bbis_hp" field that's invisible to humans but
+// that simple bots fill in anyway, plus a hidden "bbis_ts" timestamp (set by
+// JS on page load) — a real person can't fill out and submit the form in
+// under a couple of seconds, but a script posting straight to this endpoint
+// usually does.
+function detectBot(params) {
+  if (params.bbis_hp) return 'honeypot';
+  var loadedAt = Number(params.bbis_ts);
+  if (loadedAt && (Date.now() - loadedAt) < 3000) return 'too_fast';
+  return null;
+}
+
+function logBlocked(where, reason, params) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Blocked');
+  if (!sheet) {
+    sheet = SpreadsheetApp.getActiveSpreadsheet().insertSheet('Blocked');
+    sheet.appendRow(['Timestamp', 'Form', 'Reason', 'Name', 'Email']);
+  }
+  sheet.appendRow([new Date(), where, reason, params.name || '', params.email || '']);
 }
 
 function logError(where, err, params) {

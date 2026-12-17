@@ -1072,6 +1072,11 @@
           action="https://script.google.com/macros/s/AKfycbyyJf_HiLhsLdCtqlS6ak7jlPsyHVqfYDOImBNNSuxCScKJnKhDZulZh26HCeJJeI8y/exec"
           method="POST">
           <input type="hidden" name="formType" value="workshop">
+          <div style="position:absolute; left:-9999px;" aria-hidden="true">
+            <label for="bbis-hp">Leave this field blank</label>
+            <input type="text" id="bbis-hp" name="bbis_hp" tabindex="-1" autocomplete="off">
+          </div>
+          <input type="hidden" id="bbis-ts" name="bbis_ts">
           <div class="field">
             <label for="wname">Full name</label>
             <input type="text" id="wname" name="name" required>
@@ -1127,6 +1132,7 @@
     const submitBtn = form.querySelector('button[type="submit"]');
     const submitLabel = submitBtn.textContent;
     let isSubmitting = false;
+    document.getElementById('bbis-ts').value = Date.now();
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       // Guards against a double-click or double Enter firing two POSTs (and
