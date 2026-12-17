@@ -1005,6 +1005,37 @@
       color: var(--muted);
     }
 
+    .foot-social,
+    .nav-social {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .foot-social a,
+    .nav-social a {
+      color: var(--muted);
+      display: inline-flex;
+      line-height: 0;
+    }
+
+    .foot-social a:hover,
+    .nav-social a:hover {
+      color: var(--turquoise);
+    }
+
+    .foot-social svg,
+    .nav-social svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .nav-social {
+      margin-left: 18px;
+      padding-left: 18px;
+      border-left: 1px solid var(--line);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -1045,6 +1076,23 @@
             <a href="workshop.html#venue">Venue</a>
             <a href="workshop.html#register">Register</a>
           </div>
+        </div>
+        <div class="nav-social">
+          <a href="https://www.facebook.com/BangkokBrainImaging/" target="_blank" rel="noopener"
+            aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3.1l.9-4h-4V7a1 1 0 0 1 1-1h3Z" />
+            </svg>
+          </a>
+          <a href="https://www.instagram.com/bangkokbrainimaging/" target="_blank" rel="noopener"
+            aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+              <circle cx="12" cy="12" r="4.2" />
+              <circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
         </div>
       </div>
     </div>
@@ -1354,6 +1402,22 @@
   <footer>
     <div class="wrap">
       <div class="foot-text">© 2027 · Faculty of Medicine, Chulalongkorn University</div>
+      <div class="foot-social">
+        <a href="https://www.facebook.com/BangkokBrainImaging/" target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3.1l.9-4h-4V7a1 1 0 0 1 1-1h3Z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/bangkokbrainimaging/" target="_blank" rel="noopener"
+          aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+            <circle cx="12" cy="12" r="4.2" />
+            <circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+      </div>
       <div class="foot-text">Supported by PMU-B &amp; Siemens</div>
     </div>
   </footer>
