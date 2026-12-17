@@ -340,8 +340,16 @@
       color: #fff;
       text-align: center;
       padding: 120px 28px 100px;
-      background: linear-gradient(180deg, #0D1B2A 0%, #1B2C4B 55%, #0F3A45 100%);
+      background-image: linear-gradient(180deg, rgba(8, 14, 24, 0.60) 0%, rgba(13, 27, 42, 0.55) 45%, rgba(10, 20, 30, 0.85) 100%), url('images/hero-bg.jpg');
+      background-size: cover;
+      background-position: center 38%;
       overflow: hidden;
+    }
+
+    @media (max-width:760px) {
+      .hero {
+        background-position: 15% center;
+      }
     }
 
     .hero::after {
@@ -361,15 +369,6 @@
     .hero .btn-black {
       background: var(--turquoise);
       color: var(--navy);
-    }
-
-    .roofline {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      opacity: 0.55;
     }
 
     .hero-content {
@@ -1116,13 +1115,6 @@
   </section>
 
   <section class="hero">
-    <svg class="roofline" viewBox="0 0 1200 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="0,160 0,90 120,40 240,90 240,160" fill="#0A1520" />
-      <polygon points="220,160 220,70 380,10 540,70 540,160" fill="#122236" />
-      <polygon points="520,160 520,95 640,50 760,95 760,160" fill="#0A1520" />
-      <polygon points="740,160 740,65 900,5 1060,65 1060,160" fill="#122236" />
-      <polygon points="1040,160 1040,90 1160,45 1200,60 1200,160" fill="#0A1520" />
-    </svg>
     <div class="hero-content">
       <img class="hero-mark" src="images/logo-reverse.png" alt="Bangkok Brain Imaging Symposium — B-BIS" width="259"
         height="200">
