@@ -74,10 +74,12 @@ function handleSymposiumSubmission(e, params) {
     sessions,
     false
   ]);
+  var rowIndex = sheet.getLastRow();
 
   if (params.email) {
     try {
       sendConfirmationEmail(params.name, params.email);
+      sheet.getRange(rowIndex, HEADERS.length).setValue(true);
     } catch (emailErr) {
       // Registration is already saved above — a failed confirmation email
       // (e.g. daily send quota) must not look like a lost registration.
@@ -105,10 +107,12 @@ function handleWorkshopSubmission(e, params) {
     params.dietary || '',
     false
   ]);
+  var rowIndex = sheet.getLastRow();
 
   if (params.email) {
     try {
       sendWorkshopConfirmationEmail(params.name, params.email);
+      sheet.getRange(rowIndex, WORKSHOP_HEADERS.length).setValue(true);
     } catch (emailErr) {
       logError('sendWorkshopConfirmationEmail', emailErr, params);
     }
